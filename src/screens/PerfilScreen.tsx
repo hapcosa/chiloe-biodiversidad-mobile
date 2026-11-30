@@ -24,6 +24,7 @@ interface PerfilScreenProps {
   onOpenAvistamiento: (avistamientoId: number) => void;
   onEditProfile: () => void;
   onPostularCurador: () => void;
+  onEliminarCuenta: () => void;
 }
 
 interface EncuentroConNombre extends LocalAvistamiento {
@@ -55,6 +56,7 @@ export const PerfilScreen = ({
   onOpenAvistamiento,
   onOpenCamera,
   onPostularCurador,
+  onEliminarCuenta,
 }: PerfilScreenProps): React.JSX.Element => {
   const {logout, refreshProfile, updateAvatar, user} = useAuth();
   const [syncStatus, setSyncStatus] = useState<string | null>(null);
@@ -449,6 +451,9 @@ export const PerfilScreen = ({
       <Pressable accessibilityRole="button" onPress={logout} style={styles.logoutButton}>
         <Text style={styles.logoutButtonText}>Cerrar sesión</Text>
       </Pressable>
+      <Pressable accessibilityRole="button" onPress={onEliminarCuenta} style={styles.eliminarLink}>
+        <Text style={styles.eliminarLinkText}>Eliminar mi cuenta</Text>
+      </Pressable>
 
       <VisorFotos
         indiceInicial={fotoAbierta ?? 0}
@@ -672,6 +677,15 @@ const styles = StyleSheet.create({
   logoutButtonText: {
     color: colors.danger,
     fontWeight: '800',
+  },
+  eliminarLink: {
+    alignItems: 'center',
+    marginTop: spacing.md,
+    paddingVertical: spacing.sm,
+  },
+  eliminarLinkText: {
+    color: colors.muted,
+    textDecorationLine: 'underline',
   },
   disabled: {
     opacity: 0.55,

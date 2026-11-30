@@ -51,6 +51,14 @@ export class AuthApi {
     return this.client.put<UserPublic>('/api/v1/auth/me', changes);
   }
 
+  /**
+   * Borra la cuenta y los datos privados. Lo público queda sin autor. Si el
+   * backend no logra borrar los datos responde 503 y la cuenta sigue intacta.
+   */
+  deleteAccount(): Promise<void> {
+    return this.client.delete<void>('/api/v1/auth/me');
+  }
+
   /** Responde 404 si esa persona no publicó su perfil. */
   perfilPublico(usuarioId: number): Promise<UserPerfilPublico> {
     return this.client.get<UserPerfilPublico>(`/api/v1/auth/usuarios/${usuarioId}/publico`);

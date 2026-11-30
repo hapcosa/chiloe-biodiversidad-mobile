@@ -3,6 +3,7 @@ import React from 'react';
 import {AvistamientoDetailScreen} from '../screens/AvistamientoDetailScreen';
 import {CameraScreen} from '../screens/CameraScreen';
 import {EditarPerfilScreen} from '../screens/EditarPerfilScreen';
+import {EliminarCuentaScreen} from '../screens/EliminarCuentaScreen';
 import {PerfilPublicoScreen} from '../screens/PerfilPublicoScreen';
 import {PerfilScreen} from '../screens/PerfilScreen';
 import {PostularCuradorScreen} from '../screens/PostularCuradorScreen';
@@ -11,6 +12,7 @@ type PerfilStackParamList = {
   PerfilHome: undefined;
   Camara: undefined;
   EditarPerfil: undefined;
+  EliminarCuenta: undefined;
   PostularCurador: undefined;
   PerfilPublico: {usuarioId: number};
   AvistamientoDetalle: {avistamientoId: number};
@@ -29,6 +31,7 @@ export const PerfilStackNavigator = (): React.JSX.Element => (
           }
           onOpenCamera={() => navigation.navigate('Camara')}
           onPostularCurador={() => navigation.navigate('PostularCurador')}
+          onEliminarCuenta={() => navigation.navigate('EliminarCuenta')}
         />
       )}
     </Stack.Screen>
@@ -42,6 +45,9 @@ export const PerfilStackNavigator = (): React.JSX.Element => (
           onSaved={() => navigation.goBack()}
         />
       )}
+    </Stack.Screen>
+    <Stack.Screen name="EliminarCuenta">
+      {({navigation}) => <EliminarCuentaScreen onBack={() => navigation.goBack()} />}
     </Stack.Screen>
     <Stack.Screen name="PostularCurador">
       {({navigation}) => (
