@@ -20,6 +20,7 @@ interface AuthContextValue {
   loginWithPassword: (email: string, password: string) => Promise<void>;
   loginWithGoogle: () => Promise<void>;
   logout: () => Promise<void>;
+  deleteAccount: () => Promise<void>;
   refreshProfile: () => Promise<void>;
   updateAvatar: (avatarUrl: string) => Promise<void>;
   updateProfile: (changes: ProfileChanges) => Promise<void>;
@@ -126,6 +127,14 @@ export const AuthProvider = ({children}: {children: ReactNode}): React.JSX.Eleme
     await applySession(null);
   }, [applySession]);
 
+  // Solo después de que el servidor confirma se borra lo local: si falla, la
+  // persona sigue con su sesión y sus encuentros pendientes para reintentar.
+  const deleteAccount = useCallback(async () => {
+    await authApi.deleteAccount();
+    await clearLocalUserData();
+    await applySession(null);
+  }, [applySession]);
+
   const refreshProfile = useCallback(async () => {
     if (!session) {
       return;
@@ -169,6 +178,7 @@ export const AuthProvider = ({children}: {children: ReactNode}): React.JSX.Eleme
       loginWithPassword,
       loginWithGoogle,
       logout,
+      deleteAccount,
       refreshProfile,
       updateAvatar,
       updateProfile,
@@ -179,6 +189,7 @@ export const AuthProvider = ({children}: {children: ReactNode}): React.JSX.Eleme
       loginWithPassword,
       loginWithGoogle,
       logout,
+      deleteAccount,
       refreshProfile,
       updateAvatar,
       updateProfile,
