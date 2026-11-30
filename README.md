@@ -88,9 +88,43 @@ object storage.
 Dos límites a tener presentes:
 
 - Gradle 8.14 no soporta Java 26; de ahí el `JAVA_HOME` explícito.
-- `release` se firma con el **debug keystore** (plantilla por defecto de RN).
-  Sirve para sideload, **no** para publicar en Play Store. Antes de distribuir hay
-  que generar un keystore propio y sacarlo del repo.
+- Si `ANDROID_SDK_ROOT` y `ANDROID_HOME` apuntan a SDK distintos, Gradle aborta;
+  deja solo `ANDROID_HOME`.
+
+### Firma para Play Store
+
+Sin configuración, `release` se firma con el **debug keystore**: vale para
+sideload, no para Play. Para publicar se usa una *upload key* propia, que vive
+**fuera del repo** (Play App Signing guarda la clave de firma final; si la upload
+key se pierde, Google permite reemplazarla, pero no sin trámite).
+
+1. Generar la clave una sola vez (pide las contraseñas de forma interactiva):
+
+   ```bash
+   mkdir -p ~/.config/chiloe-release
+   keytool -genkeypair -v -keystore ~/.config/chiloe-release/upload.jks \
+     -alias chiloe-upload -keyalg RSA -keysize 4096 -validity 10000
+   ```
+
+2. Declararla en `android/local.properties` (ignorado por git), o como variables
+   de entorno con el mismo nombre en el CI:
+
+   ```properties
+   CHILOE_UPLOAD_STORE_FILE=/home/<usuario>/.config/chiloe-release/upload.jks
+   CHILOE_UPLOAD_STORE_PASSWORD=...
+   CHILOE_UPLOAD_KEY_ALIAS=chiloe-upload
+   CHILOE_UPLOAD_KEY_PASSWORD=...
+   ```
+
+3. Generar el bundle que se sube a Play:
+
+   ```bash
+   cd android && JAVA_HOME=/usr/lib/jvm/java-17-openjdk ./gradlew bundleRelease
+   # → app/build/outputs/bundle/release/app-release.aab
+   ```
+
+Respalda `upload.jks` y sus contraseñas en un lugar distinto del equipo de
+desarrollo (gestor de contraseñas + copia cifrada).
 
 ## Scripts
 
