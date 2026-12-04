@@ -15,6 +15,7 @@ App Android (React Native bare CLI + módulo nativo C++ con NDK Camera2) para la
 - Cache SQLite local (`react-native-quick-sqlite`) con sincronización inicial de especies.
 - Cámara NDK MVP: módulo C++/JNI en `android/app/src/main/cpp/`, controles ISO/exposición/foco y `CameraScreen` sin preview para capturar JPEG. Pendiente validar en hardware real.
 - Cola offline de avistamientos en SQLite y worker de sincronización al volver la red.
+- Clima y mareas en la portada: chip con estado y temperatura sobre el hero; al tocarlo, una hoja con el veredicto para salir, hoy y mañana por franjas, amanecer y atardecer, y pleamares y bajamares del puerto más cercano (ver «Clima y mareas» abajo).
 - Pendiente: generar/verificar el Gradle wrapper (`android/gradlew`).
 
 ## Stack
@@ -145,6 +146,15 @@ Mismo que el backend: rama → tests CI → PR contra `master` → checks verdes
 - La cache usa `react-native-quick-sqlite` y se inicializa desde `src/sync/initialSync.ts`.
 - La app consume rutas `v1`: `/api/v1/auth/*`, `/api/v1/especies` y `/api/v1/avistamientos`.
 - `src/db/mutationQueue.ts` persiste avistamientos offline y `src/sync/mutationSync.ts` los envía a `POST /api/v1/avistamientos` al recuperar red. La moderación vive en `PATCH /api/v1/avistamientos/{id}/moderacion` (backend).
+
+## Clima y mareas
+
+`src/components/ClimaWidget.tsx` consume `GET /api/v1/clima` y `GET /api/v1/mareas` de `salidas-service` (ADR #33 y #34 del backend), sin token.
+
+- **Ubicación**: Castro por defecto. El GPS (aproximado) se usa solo si el permiso ya estaba concedido o la persona toca «Usar mi ubicación»; nunca se pide al abrir la app. La coordenada sale redondeada a 0,01° (~1 km) y solo hacia nuestro backend. Fuera de Chiloé se vuelve a Castro con un aviso.
+- **Offline-first**: la última consulta queda en `sync_state` (`src/db/salidasCache.ts`). Sin red se muestra lo guardado con «Sin conexión» y su antigüedad; pasadas 3 h se marca como posiblemente cambiado. Sin red y sin nada guardado, el chip no aparece.
+- Amanecer y atardecer se calculan en el teléfono (`src/utils/sol.ts`, la misma fórmula que el portal). Horas y días usan la hora del teléfono, como el resto de la app.
+- Se cita a MET Norway (CC BY 4.0) y al SHOA, con el aviso de que las mareas son predicción astronómica y no sirven para navegar. Si no hay mareas (tabla sin cargar, puerto a más de 50 km), la hoja se muestra sin ellas.
 
 ## Licencia
 

@@ -16,7 +16,11 @@ export const hasLocationPermission = async (): Promise<boolean> => {
   return PermissionsAndroid.check(PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION);
 };
 
-export const requestLocationPermission = async (): Promise<boolean> => {
+const MOTIVO_ENCUENTRO = 'La app necesita tu ubicación para registrar dónde viste la especie.';
+
+export const requestLocationPermission = async (
+  motivo: string = MOTIVO_ENCUENTRO,
+): Promise<boolean> => {
   if (Platform.OS !== 'android') {
     return true;
   }
@@ -25,7 +29,7 @@ export const requestLocationPermission = async (): Promise<boolean> => {
     PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION,
     {
       title: 'Permiso de ubicación',
-      message: 'La app necesita tu ubicación para registrar dónde viste la especie.',
+      message: motivo,
       buttonPositive: 'Permitir',
       buttonNegative: 'Cancelar',
     },
@@ -68,3 +72,9 @@ export const getCurrentLocation = async (): Promise<LocationResult> => {
     return await requestPosition({enableHighAccuracy: false, timeout: 15000, maximumAge: 30000});
   }
 };
+
+// Para el clima basta saber la zona: sin GPS de alta precisión, que tarda y
+// gasta batería, y aceptando una posición de hasta media hora. No pide
+// permiso: quien la llama ya comprobó que está concedido.
+export const getApproximateLocation = (): Promise<LocationResult> =>
+  requestPosition({enableHighAccuracy: false, timeout: 10000, maximumAge: 30 * 60 * 1000});
