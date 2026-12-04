@@ -9,6 +9,14 @@ export type AvistamientoVisibilidad = 'privado' | 'publico';
 // el sensor; esto mide el recuerdo, y un encuentro de hace años solo tiene lo
 // segundo.
 export type PrecisionDeclarada = 'exacto' | 'aproximado' | 'zona';
+// Licencia de la foto de un encuentro (ADR #35 del backend): la elige su autor
+// al compartir. `null` en el servidor = sin elegir, solo puede mostrarse.
+export type LicenciaFoto = 'cc-by' | 'cc-by-sa' | 'cc-by-nc' | 'cc0' | 'todos-los-derechos-reservados';
+
+export interface LicenciaEncuentro {
+  foto_licencia: LicenciaFoto;
+  permite_entrenamiento: boolean;
+}
 // `failed` es un fallo transitorio (sin red, 5xx) y se reintenta; `rejected` es
 // definitivo (el servidor rechazó el contenido) y no se reintenta nunca más.
 export type MutationStatus =

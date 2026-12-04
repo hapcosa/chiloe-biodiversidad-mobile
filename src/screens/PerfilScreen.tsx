@@ -8,6 +8,7 @@ import {countEncuentros, listLocalAvistamientos} from '../db/mutationQueue';
 import {listSavedSpeciesIds} from '../db/savedSpecies';
 import {listViewedSpeciesIds} from '../db/speciesViewed';
 import {InsigniasLista} from '../components/Insignias';
+import {SelectorLicencia} from '../components/SelectorLicencia';
 import {VisorFotos} from '../components/VisorFotos';
 import type {CameraCapture} from '../native/ChiloeCamera';
 import {uploadLocalPhotoPublicUrl} from '../native/photoUpload';
@@ -15,7 +16,7 @@ import {shareEncuentroToStory} from '../native/socialShare';
 import {colors, spacing} from '../styles/theme';
 import {runInitialSpeciesSync} from '../sync/initialSync';
 import {CameraScreen} from './CameraScreen';
-import type {LocalAvistamiento} from '../types/avistamiento';
+import type {LicenciaEncuentro, LocalAvistamiento} from '../types/avistamiento';
 import type {Insignia, InsigniaOtorgada} from '../types/insignia';
 import {insigniasPendientes} from '../utils/insignias';
 
@@ -66,6 +67,8 @@ export const PerfilScreen = ({
   const [showAvatarCamera, setShowAvatarCamera] = useState(false);
   const [encuentros, setEncuentros] = useState<EncuentroConNombre[]>([]);
   const [sharingId, setSharingId] = useState<string | null>(null);
+  // Encuentro cuyo selector de licencia está abierto.
+  const [porCompartir, setPorCompartir] = useState<EncuentroConNombre | null>(null);
   const [socialSharingId, setSocialSharingId] = useState<string | null>(null);
   const [socialShareError, setSocialShareError] = useState<string | null>(null);
   const [insignias, setInsignias] = useState<InsigniaOtorgada[]>([]);
@@ -164,16 +167,20 @@ export const PerfilScreen = ({
     void loadInsignias();
   }, [loadEncuentros, loadInsignias, loadStats]);
 
-  const compartir = async (encuentro: EncuentroConNombre): Promise<void> => {
-    if (!encuentro.remote_id) {
+  // Compartir publica la foto: antes se elige su licencia (ADR #35 del backend).
+  const compartir = async (licencia: LicenciaEncuentro): Promise<void> => {
+    const encuentro = porCompartir;
+    if (!encuentro?.remote_id) {
+      setPorCompartir(null);
       return;
     }
     setSharingId(encuentro.local_id);
     try {
-      await avistamientosApi.compartir(encuentro.remote_id);
+      await avistamientosApi.compartir(encuentro.remote_id, licencia);
+      setPorCompartir(null);
       await loadEncuentros();
     } catch {
-      // El estado local no cambia; el usuario puede reintentar.
+      // El estado local no cambia; el selector sigue abierto para reintentar.
     } finally {
       setSharingId(null);
     }
@@ -419,7 +426,7 @@ export const PerfilScreen = ({
                   <Pressable
                     accessibilityRole="button"
                     disabled={sharingId === encuentro.local_id}
-                    onPress={() => compartir(encuentro)}
+                    onPress={() => setPorCompartir(encuentro)}
                     style={styles.shareButton}>
                     <Text style={styles.shareButtonText}>
                       {sharingId === encuentro.local_id
@@ -460,6 +467,12 @@ export const PerfilScreen = ({
         onClose={() => setFotoAbierta(null)}
         urls={fotosEncuentros}
         visible={fotoAbierta !== null}
+      />
+      <SelectorLicencia
+        enviando={porCompartir !== null && sharingId === porCompartir.local_id}
+        onCancelar={() => setPorCompartir(null)}
+        onConfirmar={licencia => void compartir(licencia)}
+        visible={porCompartir !== null}
       />
     </ScrollView>
   );

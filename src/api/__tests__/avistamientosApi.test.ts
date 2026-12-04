@@ -84,11 +84,18 @@ describe('AvistamientosApi.list', () => {
   it('comparte con PATCH sobre el avistamiento concreto', async () => {
     mockFetch.mockResolvedValueOnce(jsonResponse(200, {id: 12, estado: 'pendiente'}));
 
-    await expect(api.compartir(12)).resolves.toMatchObject({id: 12});
+    await expect(
+      api.compartir(12, {foto_licencia: 'cc-by-sa', permite_entrenamiento: false}),
+    ).resolves.toMatchObject({id: 12});
 
     expect(urlDeLaLlamada()).toBe(
       'https://api.example.com/api/v1/avistamientos/12/compartir',
     );
     expect(mockFetch.mock.calls[0]?.[1].method).toBe('PATCH');
+    // La licencia viaja en el cuerpo: el servidor no la acepta en el POST.
+    expect(JSON.parse(mockFetch.mock.calls[0]?.[1].body)).toEqual({
+      foto_licencia: 'cc-by-sa',
+      permite_entrenamiento: false,
+    });
   });
 });
