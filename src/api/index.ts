@@ -8,6 +8,7 @@ import {InsigniasApi} from './insigniasApi';
 import {MapaApi} from './mapaApi';
 import {PortadaApi} from './portadaApi';
 import {PostulacionesApi} from './postulacionesApi';
+import {SalidasApi} from './salidasApi';
 import {SpeciesApi} from './speciesApi';
 import {UploadsApi} from './uploadsApi';
 
@@ -42,4 +43,4 @@ export const portadaApi = new PortadaApi(apiClient);
 export const categoriasApi = new CategoriasApi(apiClient);
 export const postulacionesApi = new PostulacionesApi(apiClient);
 export const insigniasApi = new InsigniasApi(apiClient);
-
+export const salidasApi = new SalidasApi(apiClient);

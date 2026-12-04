@@ -9,6 +9,7 @@ import {
   View,
 } from 'react-native';
 import {portadaApi, speciesApi} from '../api';
+import {ClimaWidget} from '../components/ClimaWidget';
 import {initializeDatabase} from '../db/connection';
 import {getCachedPortada, saveCachedPortada} from '../db/portadaCache';
 import {getCachedSpecies, getLibraryStats, type LibraryStats} from '../db/speciesCache';
@@ -206,8 +207,11 @@ export const HomeScreen = ({onSelectSpecies}: HomeScreenProps): React.JSX.Elemen
   return (
     <ScrollView contentContainerStyle={styles.container}>
       <View style={styles.hero}>
-        <View style={styles.badge}>
-          <Text style={styles.badgeText}>🧭 Bitácora natural</Text>
+        <View style={styles.heroTop}>
+          <View style={styles.badge}>
+            <Text style={styles.badgeText}>🧭 Bitácora natural</Text>
+          </View>
+          <ClimaWidget sobreOscuro />
         </View>
         <Text style={styles.eyebrow}>ARCHIPIÉLAGO DE CHILOÉ</Text>
         <Text style={styles.heroTitle}>Los cinco reinos de la vida chilota</Text>
@@ -326,11 +330,16 @@ const styles = StyleSheet.create({
     marginBottom: spacing.xl,
     padding: spacing.xl,
   },
+  heroTop: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginBottom: spacing.lg,
+  },
   badge: {
     alignSelf: 'flex-start',
     backgroundColor: 'rgba(255,255,255,0.15)',
     borderRadius: 999,
-    marginBottom: spacing.lg,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.xs,
   },
