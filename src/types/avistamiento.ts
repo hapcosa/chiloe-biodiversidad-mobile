@@ -89,6 +89,10 @@ export interface RemoteAvistamiento {
   precision_declarada?: PrecisionDeclarada;
   observado_en?: string | null;
   creado_por?: number | null;
+  // Crédito de la foto: nombre solo si el autor publicó su perfil (ADR #36 del
+  // backend); licencia null = no eligió ninguna (ADR #35).
+  autor_nombre?: string | null;
+  foto_licencia?: LicenciaFoto | null;
   estado: AvistamientoEstado;
   visibilidad: AvistamientoVisibilidad;
   grado_identificacion: GradoIdentificacion;

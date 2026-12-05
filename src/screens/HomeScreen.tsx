@@ -10,6 +10,7 @@ import {
 } from 'react-native';
 import {portadaApi, speciesApi} from '../api';
 import {ClimaWidget} from '../components/ClimaWidget';
+import {PieDeFoto} from '../components/PieDeFoto';
 import {initializeDatabase} from '../db/connection';
 import {getCachedPortada, saveCachedPortada} from '../db/portadaCache';
 import {getCachedSpecies, getLibraryStats, type LibraryStats} from '../db/speciesCache';
@@ -17,6 +18,7 @@ import {colors, reinoColors, reinoEmoji, reinoLabels, spacing} from '../styles/t
 import type {Reino, Species} from '../types/domain';
 import type {Portada, PortadaEncuentro, PortadaEspecie} from '../types/portada';
 import {portadaVacia} from '../types/portada';
+import {creditoDeEncuentro} from '../utils/creditos';
 
 interface HomeScreenProps {
   onSelectSpecies: (species: Species) => void;
@@ -116,6 +118,13 @@ const TarjetaEncuentro = ({encuentro, onPress}: TarjetaEncuentroProps): React.JS
           (encuentro.especie_id ? 'Especie identificada' : 'Todavía sin identificar')}
       </Text>
       <Text style={styles.cardMeta}>Compartido {desde(encuentro.created_at)}</Text>
+      {encuentro.foto_url ? (
+        <PieDeFoto
+          credito={creditoDeEncuentro(encuentro)}
+          numberOfLines={2}
+          style={styles.cardCredito}
+        />
+      ) : null}
     </View>
   </Pressable>
 );
@@ -469,6 +478,11 @@ const styles = StyleSheet.create({
   cardMeta: {
     color: colors.muted,
     fontSize: 12,
+    marginTop: spacing.xs,
+  },
+  cardCredito: {
+    color: colors.muted,
+    fontSize: 10,
     marginTop: spacing.xs,
   },
   emptyText: {
