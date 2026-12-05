@@ -11,12 +11,14 @@ import {
   type ListRenderItem,
 } from 'react-native';
 import {avistamientosApi} from '../api';
+import {PieDeFoto} from '../components/PieDeFoto';
 import {initializeDatabase} from '../db/connection';
 import {getCachedSpecies} from '../db/speciesCache';
 import {colors, reinoColors, reinoEmoji, reinoLabels, spacing} from '../styles/theme';
 import type {RemoteAvistamiento} from '../types/avistamiento';
 import type {Reino} from '../types/domain';
 import type {GradoIdentificacion} from '../types/identificacion';
+import {creditoDeEncuentro} from '../utils/creditos';
 import {formatFechaCorta} from '../utils/fechas';
 
 interface FeedScreenProps {
@@ -203,6 +205,9 @@ export const FeedScreen = ({onOpenAvistamiento}: FeedScreenProps): React.JSX.Ele
               {item.descripcion}
             </Text>
           ) : null}
+          {item.foto_url ? (
+            <PieDeFoto credito={creditoDeEncuentro(item)} style={styles.credito} />
+          ) : null}
 
           <View style={styles.metaRow}>
             <View
@@ -367,6 +372,11 @@ const styles = StyleSheet.create({
   description: {
     color: colors.muted,
     fontSize: 13,
+    marginTop: spacing.xs,
+  },
+  credito: {
+    color: colors.muted,
+    fontSize: 11,
     marginTop: spacing.xs,
   },
   emptyText: {

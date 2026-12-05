@@ -6,6 +6,7 @@ import {enlaceSeguro, licenciaDe} from '../utils/creditos';
 interface PieDeFotoProps {
   credito: CreditoFoto;
   style?: StyleProp<TextStyle>;
+  numberOfLines?: number;
 }
 
 const abrir = (url: string | null) =>
@@ -17,12 +18,12 @@ const abrir = (url: string | null) =>
     : undefined;
 
 /** Autor, licencia y origen de una foto; las dos últimas abren su enlace. */
-export const PieDeFoto = ({credito, style}: PieDeFotoProps): React.JSX.Element => {
+export const PieDeFoto = ({credito, style, numberOfLines}: PieDeFotoProps): React.JSX.Element => {
   const licencia = licenciaDe(credito.licencia);
   const origen = enlaceSeguro(credito.url_origen);
 
   return (
-    <Text style={style}>
+    <Text numberOfLines={numberOfLines} style={style}>
       Foto: {credito.autor || 'autor no indicado'} ·{' '}
       <Text
         accessibilityRole={licencia.url ? 'link' : undefined}

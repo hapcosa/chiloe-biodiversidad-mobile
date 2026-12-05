@@ -1,3 +1,4 @@
+import type {LicenciaFoto} from './avistamiento';
 import type {Reino} from './domain';
 
 // La portada la arma el servidor en un solo endpoint (`GET /api/v1/portada`).
@@ -24,6 +25,9 @@ export interface PortadaEncuentro {
   foto_key: string;
   foto_url: string | null;
   creado_por: number | null;
+  // Opcionales: una portada guardada antes de los ADR #35/#36 no los trae.
+  autor_nombre?: string | null;
+  foto_licencia?: LicenciaFoto | null;
   observado_en: string | null;
   created_at: string | null;
 }

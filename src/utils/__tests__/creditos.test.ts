@@ -1,4 +1,4 @@
-import {creditoDeUrl, enlaceSeguro, licenciaDe} from '../creditos';
+import {creditoDeEncuentro, creditoDeUrl, enlaceSeguro, licenciaDe} from '../creditos';
 
 const creditos = {
   'especies/2026/11/05/abc-pudu.jpg': {autor: 'Ana', licencia: 'cc-by'},
@@ -40,5 +40,32 @@ describe('enlaceSeguro', () => {
     expect(enlaceSeguro('https://www.inaturalist.org/photos/1')).not.toBeNull();
     expect(enlaceSeguro('intent://algo')).toBeNull();
     expect(enlaceSeguro(undefined)).toBeNull();
+  });
+});
+
+describe('creditoDeEncuentro', () => {
+  it('cita el nombre público y la licencia elegida', () => {
+    expect(creditoDeEncuentro({autor_nombre: 'Ana Pérez', foto_licencia: 'cc-by-nc'})).toEqual({
+      autor: 'Ana Pérez',
+      licencia: 'cc-by-nc',
+    });
+    expect(licenciaDe('cc-by-nc').url).toBe('https://creativecommons.org/licenses/by-nc/4.0/');
+  });
+
+  it('sin perfil público no inventa un nombre', () => {
+    expect(creditoDeEncuentro({autor_nombre: null, foto_licencia: 'cc0'}).autor).toBe(
+      'Persona de la comunidad',
+    );
+    // Una portada guardada antes del ADR #36 no trae el campo.
+    expect(creditoDeEncuentro({}).autor).toBe('Persona de la comunidad');
+  });
+
+  it('sin licencia elegida la trata como reservada y sin enlace', () => {
+    const credito = creditoDeEncuentro({autor_nombre: 'Ana', foto_licencia: null});
+    expect(credito.licencia).toBe('todos-los-derechos-reservados');
+    expect(licenciaDe(credito.licencia)).toEqual({
+      nombre: 'Todos los derechos reservados',
+      url: null,
+    });
   });
 });

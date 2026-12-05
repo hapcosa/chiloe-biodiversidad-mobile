@@ -36,7 +36,7 @@ export const OPCIONES_LICENCIA: OpcionLicencia[] = [
   {
     codigo: 'todos-los-derechos-reservados',
     nombre: 'Todos los derechos reservados',
-    descripcion: 'Solo se muestra en la app con tu nombre. Nadie más puede usarla sin tu permiso.',
+    descripcion: 'Solo se muestra en la app y en el portal. Nadie más puede usarla sin tu permiso.',
   },
 ];
 

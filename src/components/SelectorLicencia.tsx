@@ -46,8 +46,8 @@ export const SelectorLicencia = ({
               ¿Cómo compartes tu foto?
             </Text>
             <Text style={styles.texto}>
-              Al compartir, tu encuentro y su foto se publican en la comunidad con tu nombre. Elige
-              qué pueden hacer otras personas con la foto.
+              Al compartir, tu encuentro y su foto se publican en la comunidad. Elige qué pueden
+              hacer otras personas con la foto.
             </Text>
 
             <View accessibilityRole="radiogroup" style={styles.opciones}>
@@ -99,7 +99,8 @@ export const SelectorLicencia = ({
 
             <Text style={styles.nota}>
               Con cualquier opción das a la plataforma permiso, no exclusivo, para mostrar la foto.
-              Puedes cambiar la licencia después.
+              El crédito lleva tu nombre si tu perfil es público; si no, dice «Persona de la
+              comunidad».
             </Text>
           </ScrollView>
 
