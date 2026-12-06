@@ -99,3 +99,45 @@ describe('AvistamientosApi.list', () => {
     });
   });
 });
+
+describe('AvistamientosApi licencia y encuentros propios', () => {
+  it('cambia la licencia con PATCH .../licencia', async () => {
+    mockFetch.mockResolvedValueOnce(jsonResponse(200, {id: 12}));
+
+    await api.actualizarLicencia(12, {foto_licencia: 'cc0', permite_entrenamiento: true});
+
+    expect(urlDeLaLlamada()).toBe('https://api.example.com/api/v1/avistamientos/12/licencia');
+    expect(mockFetch.mock.calls[0]?.[1].method).toBe('PATCH');
+    expect(JSON.parse(mockFetch.mock.calls[0]?.[1].body)).toEqual({
+      foto_licencia: 'cc0',
+      permite_entrenamiento: true,
+    });
+  });
+
+  // El servidor solo devuelve los privados si `creado_por` es quien pregunta, y
+  // corta en 200 por página: hay que recorrerlas todas.
+  it('pide los propios por creado_por y recorre las páginas', async () => {
+    const pagina = (desde: number, cuantos: number) => ({
+      success: true,
+      data: Array.from({length: cuantos}, (_, i) => ({id: desde + i})),
+      pagination: {limit: 200, offset: desde, total: 250},
+    });
+    mockFetch
+      .mockResolvedValueOnce(jsonResponse(200, pagina(0, 200)))
+      .mockResolvedValueOnce(jsonResponse(200, pagina(200, 50)));
+
+    const mios = await api.mios(7);
+
+    expect(mios).toHaveLength(250);
+    expect(mockFetch).toHaveBeenCalledTimes(2);
+    expect(String(mockFetch.mock.calls[0]?.[0])).toContain('creado_por=7&limit=200&offset=0');
+    expect(String(mockFetch.mock.calls[1]?.[0])).toContain('offset=200');
+  });
+
+  it('para en la primera página si viene incompleta', async () => {
+    mockFetch.mockResolvedValueOnce(jsonResponse(200, listado));
+
+    await expect(api.mios(7)).resolves.toEqual([]);
+    expect(mockFetch).toHaveBeenCalledTimes(1);
+  });
+});

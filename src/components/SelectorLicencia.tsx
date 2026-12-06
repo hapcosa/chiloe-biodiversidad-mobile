@@ -10,6 +10,10 @@ interface SelectorLicenciaProps {
   enviando: boolean;
   onCancelar: () => void;
   onConfirmar: (licencia: LicenciaEncuentro) => void;
+  // `cambiar`: el encuentro ya está compartido y se abre con su licencia
+  // actual (null si se compartió sin elegir ninguna).
+  modo?: 'compartir' | 'cambiar';
+  inicial?: LicenciaEncuentro | null;
 }
 
 // Se abre al tocar "Compartir con la comunidad": compartir publica la foto, y
@@ -19,18 +23,25 @@ export const SelectorLicencia = ({
   enviando,
   onCancelar,
   onConfirmar,
+  modo = 'compartir',
+  inicial = null,
 }: SelectorLicenciaProps): React.JSX.Element => {
+  const cambiando = modo === 'cambiar';
   const [licencia, setLicencia] = useState<LicenciaFoto>(LICENCIA_POR_DEFECTO);
   const [entrenamiento, setEntrenamiento] = useState(false);
   const insets = useSafeAreaInsets();
 
-  // Cada encuentro se decide de cero: no arrastrar lo elegido para otro.
+  // Cada encuentro se decide por sí solo: no arrastrar lo elegido para otro.
+  // Depende de los valores y no del objeto, para no pisar lo que la persona
+  // está eligiendo si el padre vuelve a renderizar con otro objeto igual.
+  const licenciaInicial = inicial?.foto_licencia ?? LICENCIA_POR_DEFECTO;
+  const entrenamientoInicial = inicial?.permite_entrenamiento ?? false;
   useEffect(() => {
     if (visible) {
-      setLicencia(LICENCIA_POR_DEFECTO);
-      setEntrenamiento(false);
+      setLicencia(licenciaInicial);
+      setEntrenamiento(entrenamientoInicial);
     }
-  }, [visible]);
+  }, [visible, licenciaInicial, entrenamientoInicial]);
 
   return (
     <Modal animationType="slide" onRequestClose={onCancelar} transparent visible={visible}>
@@ -43,11 +54,12 @@ export const SelectorLicencia = ({
         <View style={[styles.hoja, {paddingBottom: insets.bottom + spacing.lg}]}>
           <ScrollView contentContainerStyle={styles.contenido}>
             <Text accessibilityRole="header" style={styles.titulo}>
-              ¿Cómo compartes tu foto?
+              {cambiando ? 'Licencia de tu foto' : '¿Cómo compartes tu foto?'}
             </Text>
             <Text style={styles.texto}>
-              Al compartir, tu encuentro y su foto se publican en la comunidad. Elige qué pueden
-              hacer otras personas con la foto.
+              {cambiando
+                ? 'Tu encuentro ya está compartido. Elige qué pueden hacer otras personas con la foto.'
+                : 'Al compartir, tu encuentro y su foto se publican en la comunidad. Elige qué pueden hacer otras personas con la foto.'}
             </Text>
 
             <View accessibilityRole="radiogroup" style={styles.opciones}>
@@ -102,6 +114,12 @@ export const SelectorLicencia = ({
               El crédito lleva tu nombre si tu perfil es público; si no, dice «Persona de la
               comunidad».
             </Text>
+            {cambiando ? (
+              <Text style={styles.nota}>
+                El cambio vale desde ahora. Si la foto ya se usó en una ficha del catálogo con una
+                licencia abierta, ese uso se mantiene: una licencia abierta no se puede retirar.
+              </Text>
+            ) : null}
           </ScrollView>
 
           <View style={styles.botones}>
@@ -116,11 +134,20 @@ export const SelectorLicencia = ({
               accessibilityRole="button"
               disabled={enviando}
               onPress={() =>
-                onConfirmar({foto_licencia: licencia, permite_entrenamiento: entrenamiento})
+                onConfirmar({
+                  foto_licencia: licencia,
+                  permite_entrenamiento: entrenamiento,
+                })
               }
               style={[styles.boton, styles.botonPrincipal, enviando && styles.botonDeshabilitado]}>
               <Text style={styles.botonPrincipalTexto}>
-                {enviando ? 'Compartiendo...' : 'Compartir'}
+                {enviando
+                  ? cambiando
+                    ? 'Guardando...'
+                    : 'Compartiendo...'
+                  : cambiando
+                    ? 'Guardar'
+                    : 'Compartir'}
               </Text>
             </Pressable>
           </View>
