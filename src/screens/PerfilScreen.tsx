@@ -18,7 +18,9 @@ import {runInitialSpeciesSync} from '../sync/initialSync';
 import {CameraScreen} from './CameraScreen';
 import type {LicenciaEncuentro, LocalAvistamiento} from '../types/avistamiento';
 import type {Insignia, InsigniaOtorgada} from '../types/insignia';
+import {licenciaDe} from '../utils/creditos';
 import {insigniasPendientes} from '../utils/insignias';
+import {licenciasDeCompartidos} from '../utils/misEncuentros';
 
 interface PerfilScreenProps {
   onOpenCamera: () => void;
@@ -52,6 +54,25 @@ const syncStatusLabel: Record<LocalAvistamiento['sync_status'], string> = {
   rejected: 'El servidor lo rechazó',
 };
 
+// Compartido sin licencia: se publicó antes de que existiera el selector y
+// solo se aceptó que la app mostrara la foto (ADR #35 del backend).
+const textoLicencia = (licencia: LicenciaEncuentro | null | undefined): string =>
+  licencia ? licenciaDe(licencia.foto_licencia).nombre : 'sin licencia elegida';
+
+const textoBotonCompartir = (
+  enviando: boolean,
+  compartido: boolean,
+  licencia: LicenciaEncuentro | null | undefined,
+): string => {
+  if (!compartido) {
+    return enviando ? 'Compartiendo...' : 'Compartir con la comunidad';
+  }
+  if (enviando) {
+    return 'Guardando...';
+  }
+  return licencia ? 'Cambiar licencia' : 'Elegir licencia';
+};
+
 export const PerfilScreen = ({
   onEditProfile,
   onOpenAvistamiento,
@@ -69,6 +90,11 @@ export const PerfilScreen = ({
   const [sharingId, setSharingId] = useState<string | null>(null);
   // Encuentro cuyo selector de licencia está abierto.
   const [porCompartir, setPorCompartir] = useState<EncuentroConNombre | null>(null);
+  // Licencia de los encuentros que ya están compartidos, por id remoto. Vacío
+  // sin red: entonces todos ofrecen "Compartir", que también fija la licencia.
+  const [compartidos, setCompartidos] = useState<Map<number, LicenciaEncuentro | null>>(
+    () => new Map(),
+  );
   const [socialSharingId, setSocialSharingId] = useState<string | null>(null);
   const [socialShareError, setSocialShareError] = useState<string | null>(null);
   const [insignias, setInsignias] = useState<InsigniaOtorgada[]>([]);
@@ -161,22 +187,45 @@ export const PerfilScreen = ({
     });
   }, []);
 
+  const usuarioId = user?.id;
+  const loadCompartidos = useCallback(async () => {
+    if (usuarioId === undefined) {
+      return;
+    }
+    try {
+      setCompartidos(licenciasDeCompartidos(await avistamientosApi.mios(usuarioId)));
+    } catch {
+      // Sin red el perfil se ve igual; solo no se distingue lo ya compartido.
+    }
+  }, [usuarioId]);
+
   useEffect(() => {
     void loadEncuentros();
     void loadStats();
     void loadInsignias();
-  }, [loadEncuentros, loadInsignias, loadStats]);
+    void loadCompartidos();
+  }, [loadCompartidos, loadEncuentros, loadInsignias, loadStats]);
+
+  const yaCompartido = (encuentro: EncuentroConNombre | null): boolean =>
+    !!encuentro?.remote_id && compartidos.has(encuentro.remote_id);
 
   // Compartir publica la foto: antes se elige su licencia (ADR #35 del backend).
+  // Si ya estaba compartido, el mismo selector solo cambia la licencia.
   const compartir = async (licencia: LicenciaEncuentro): Promise<void> => {
     const encuentro = porCompartir;
-    if (!encuentro?.remote_id) {
+    const remoteId = encuentro?.remote_id;
+    if (!encuentro || !remoteId) {
       setPorCompartir(null);
       return;
     }
     setSharingId(encuentro.local_id);
     try {
-      await avistamientosApi.compartir(encuentro.remote_id, licencia);
+      if (yaCompartido(encuentro)) {
+        await avistamientosApi.actualizarLicencia(remoteId, licencia);
+      } else {
+        await avistamientosApi.compartir(remoteId, licencia);
+      }
+      setCompartidos(previos => new Map(previos).set(remoteId, licencia));
       setPorCompartir(null);
       await loadEncuentros();
     } catch {
@@ -408,6 +457,9 @@ export const PerfilScreen = ({
               <Text style={styles.encuentroMeta}>
                 {new Date(encuentro.observado_en).toLocaleDateString('es-CL')} ·{' '}
                 {syncStatusLabel[encuentro.sync_status]}
+                {yaCompartido(encuentro) && encuentro.remote_id
+                  ? ` · Compartido · ${textoLicencia(compartidos.get(encuentro.remote_id))}`
+                  : ''}
               </Text>
               <View style={styles.encuentroActions}>
                 {/* Las identificaciones viven en el servidor: hasta que el
@@ -429,9 +481,11 @@ export const PerfilScreen = ({
                     onPress={() => setPorCompartir(encuentro)}
                     style={styles.shareButton}>
                     <Text style={styles.shareButtonText}>
-                      {sharingId === encuentro.local_id
-                        ? 'Compartiendo...'
-                        : 'Compartir con la comunidad'}
+                      {textoBotonCompartir(
+                        sharingId === encuentro.local_id,
+                        yaCompartido(encuentro),
+                        encuentro.remote_id ? compartidos.get(encuentro.remote_id) : undefined,
+                      )}
                     </Text>
                   </Pressable>
                 ) : null}
@@ -469,6 +523,8 @@ export const PerfilScreen = ({
         visible={fotoAbierta !== null}
       />
       <SelectorLicencia
+        inicial={porCompartir?.remote_id ? compartidos.get(porCompartir.remote_id) : null}
+        modo={yaCompartido(porCompartir) ? 'cambiar' : 'compartir'}
         enviando={porCompartir !== null && sharingId === porCompartir.local_id}
         onCancelar={() => setPorCompartir(null)}
         onConfirmar={licencia => void compartir(licencia)}

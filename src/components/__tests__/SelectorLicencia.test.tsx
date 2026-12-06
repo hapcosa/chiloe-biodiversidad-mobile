@@ -62,4 +62,33 @@ describe('SelectorLicencia', () => {
     });
     act(() => arbol.unmount());
   });
+
+  // Un encuentro ya compartido abre con su licencia actual: lo que la persona
+  // eligió no se cambia sin que lo toque.
+  it('en modo cambiar parte de la licencia actual y avisa que vale desde ahora', () => {
+    const onConfirmar = jest.fn();
+    let arbol!: ReactTestRenderer;
+    act(() => {
+      arbol = create(
+        <SelectorLicencia
+          enviando={false}
+          inicial={{foto_licencia: 'cc-by-nc', permite_entrenamiento: true}}
+          modo="cambiar"
+          onCancelar={jest.fn()}
+          onConfirmar={onConfirmar}
+          visible
+        />,
+      );
+    });
+
+    const textos = arbol.root.findAllByType(Text).map(t => String(t.props.children));
+    expect(textos.some(t => t.includes('El cambio vale desde ahora'))).toBe(true);
+
+    act(() => boton(arbol, 'Guardar').props.onPress());
+    expect(onConfirmar).toHaveBeenCalledWith({
+      foto_licencia: 'cc-by-nc',
+      permite_entrenamiento: true,
+    });
+    act(() => arbol.unmount());
+  });
 });

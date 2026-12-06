@@ -93,6 +93,7 @@ export interface RemoteAvistamiento {
   // backend); licencia null = no eligió ninguna (ADR #35).
   autor_nombre?: string | null;
   foto_licencia?: LicenciaFoto | null;
+  permite_entrenamiento?: boolean;
   estado: AvistamientoEstado;
   visibilidad: AvistamientoVisibilidad;
   grado_identificacion: GradoIdentificacion;
